@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>24 Días Contigo, Lorena ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FAF6F0;
+      --card-closed: #1E3A2F;
+      --card-closed-hover: #274B3D;
+      --card-opened: #FFFFFF;
+      --gold: #C89B54;
+      --gold-light: #F3E5CE;
+      --terracotta: #B85D43;
+      --text-dark: #232323;
+      --text-muted: #66635E;
+      --shadow: 0 10px 25px rgba(30, 58, 47, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#E5DEC9 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text-dark);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      text-align: center;
+      max-width: 600px;
+      margin-bottom: 28px;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.6rem;
+      line-height: 1.1;
+      color: var(--card-closed);
+      margin-bottom: 12px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .status-pill {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 6px 14px;
+      background: var(--gold-light);
+      color: #7A5821;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* Cuadrícula Mobile-First */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 780px;
+    }
+
+    @media (min-width: 600px) {
+      .grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+      h1 { font-size: 3.2rem; }
+    }
+
+    @media (min-width: 820px) {
+      .grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .day-card {
+      aspect-ratio: 1 / 1.12;
+      border-radius: 16px;
+      background: var(--card-closed);
+      color: #FAF6F0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      border: 1.5px solid rgba(200, 155, 84, 0.35);
+      box-shadow: var(--shadow);
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+      user-select: none;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .day-card:hover {
+      transform: translateY(-4px);
+      background: var(--card-closed-hover);
+    }
+
+    .day-card.locked {
+      opacity: 0.85;
+      background: #2C4239;
+    }
+
+    .day-card.opened {
+      background: var(--card-opened);
+      color: var(--card-closed);
+      border: 2px solid var(--gold);
+    }
+
+    .day-card.today-highlight:not(.opened) {
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 0 0 4px rgba(200, 155, 84, 0.25), var(--shadow);
+      animation: pulse 2.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(200, 155, 84, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(200, 155, 84, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(200, 155, 84, 0); }
+    }
+
+    .day-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.1rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .day-badge {
+      font-size: 0.72rem;
+      margin-top: 6px;
+      opacity: 0.9;
+      font-weight: 500;
+    }
+
+    .day-card.opened .day-badge {
+      color: var(--terracotta);
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 35, 29, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      background: var(--card-opened);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 22px;
+      padding: 28px 24px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      border-top: 6px solid var(--gold);
+      text-align: center;
+      max-height: 88vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: #F2EFE9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--terracotta);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem;
+      color: var(--card-closed);
+      margin-bottom: 14px;
+      line-height: 1.2;
+    }
+
+    .modal-photo {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      border: 1px solid #EAE4D7;
+      display: none;
+    }
+
+    .modal-text {
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: var(--text-dark);
+      white-space: pre-line;
+      margin-bottom: 20px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--card-closed);
+      color: #FFF;
+      text-decoration: none;
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: background 0.2s ease, transform 0.2s ease;
+      border: none;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .action-btn:hover {
+      background: var(--card-closed-hover);
+      transform: translateY(-2px);
+    }
+
+    .action-btn.vale-btn {
+      background: var(--terracotta);
+    }
+
+    .action-btn.vale-btn:hover {
+      background: #A04D36;
+    }
+
+    footer {
+      margin-top: 36px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="subtitle">Diciembre 2026 • Edición Especial</div>
+    <h1>24 Días Contigo, Lorena</h1>
+    <p>Cada día de diciembre guarda un pequeño recuerdo, un mensaje o un vale pensado solo para ti. No vale hacer trampa abriendo antes de tiempo.</p>
+    <div class="status-pill" id="dateStatus">Sincronizando reloj de Lima...</div>
+  </header>
+
+  <main class="grid" id="calendarGrid"></main>
+
+  <footer>Hecho con mucho cariño para ti ❤️</footer>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card">
+      <button class="close-btn" id="closeModal" aria-label="Cerrar">✕</button>
+      <div class="modal-tag" id="modalTag">DÍA 1</div>
+      <h2 class="modal-title" id="modalTitle">Título</h2>
+      <img id="modalPhoto" class="modal-photo" src="" alt="Recuerdo juntos" />
+      <p class="modal-text" id="modalText">Contenido</p>
+      <a id="modalActionBtn" class="action-btn" href="#" target="_blank" rel="noopener noreferrer" style="display: none;">Acción</a>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // CONFIGURACIÓN PERSONALIZABLE
+    // ==========================================
+    const TELEFONO_WHATSAPP = "+51 944002720"; // <-- CAMBIA ESTO POR TU NÚMERO (ej. 51987654321)
+    const ANIO_OBJETIVO = 2026;
+    const MES_OBJETIVO = 12; // Diciembre
+
+    const dias = [
+      {
+        dia: 1,
+        tipo: "mensaje",
+        titulo: "Bienvenido Diciembre ✨",
+        contenido: "Hoy empieza la cuenta regresiva hacia Navidad, y quise crear este pequeño rincón digital solo para ti.\n\nHa sido un año intenso, lleno de retos entre el trabajo y tu maestría, pero verte avanzar con tanta fuerza me llena de orgullo. Cada día hasta el 24 podrás abrir una casilla nueva. ¡Feliz 1 de diciembre, mi amor!",
+        esVale: false
+      },
+      {
+        dia: 2,
+        tipo: "vale",
+        titulo: "Vale por un Milkshake de Lúcuma 🥤",
+        contenido: "Porque sabemos que el milkshake de lúcuma lo cura casi todo. Este vale es canjeable en cualquier momento por uno bien frío, preparado o llevado directo hasta donde estés.",
+        esVale: true
+      },
+      {
+        dia: 3,
+        tipo: "foto",
+        titulo: "Uno de nuestros lugares en el mundo 📸",
+        contenido: "Cada vez que veo esta foto recuerdo lo bien que la pasamos viajando juntos. Ojalá sigamos coleccionando sellos, paisajes y mil historias más por todo el mundo.",
+        imagen: "img/dia3.jpg",
+        esVale: false
+      },
+      {
+        dia: 4,
+        tipo: "cancion",
+        titulo: "Una canción para tu día 🎶",
+        contenido: "Cada vez que suena esta canción me acuerdo de ti y de nuestra energía cuando estamos juntos. Dale play y sonríe un ratito hoy.",
+        enlace: "https://open.spotify.com/",
+        textoBoton: "Escuchar en Spotify 🎧",
+        esVale: false
+      },
+      {
+        dia: 5,
+        tipo: "vale",
+        titulo: "Vale por Noche de Masajes y Relax 💆‍♀️",
+        contenido: "Hoy se apagan las preocupaciones del trabajo y los estudios. Este vale incluye un masaje relajante sin límite de tiempo y cero pendientes para ti.",
+        esVale: true
+      },
+      {
+        dia: 6,
+        tipo: "mensaje",
+        titulo: "Lo que más admiro de ti 💛",
+        contenido: "Admiro tu determinación, tu inteligencia y la calidez que le pones a todo lo que haces. Incluso en los días pesados, tienes una forma única de hacer que todo valga la pena.",
+        esVale: false
+      },
+      {
+        dia: 7,
+        tipo: "foto",
+        titulo: "Aventura y naturaleza 🌿",
+        contenido: "De esas escapadas donde desconectamos del ruido de Lima y solo importamos nosotros dos. Qué gran equipo hacemos en cada ruta.",
+        imagen: "img/dia7.jpg",
+        esVale: false
+      },
+      {
+        dia: 8,
+        tipo: "vale",
+        titulo: "Vale por Noche de Pelis & Snacks 🍿",
+        contenido: "Tú eliges la película (sin negociaciones), yo me encargo de la canchita, los dulces y de que no tengas que mover un dedo.",
+        esVale: true
+      },
+      {
+        dia: 9,
+        tipo: "mensaje",
+        titulo: "Nuestro futuro hogar 🏡",
+        contenido: "A veces me pongo a imaginar cómo será despertar cada día en nuestro propio departamento, armando cada rincón a nuestro gusto. Construir ese futuro contigo es mi proyecto favorito.",
+        esVale: false
+      },
+      {
+        dia: 10,
+        tipo: "cancion",
+        titulo: "Subiendo el volumen 🎵",
+        contenido: "Un tema con toda la vibra de concierto para que te acompañe hoy en el tráfico o mientras avanzas tus cosas.",
+        enlace: "https://open.spotify.com/",
+        textoBoton: "Abrir canción 🎶",
+        esVale: false
+      },
+      {
+        dia: 11,
+        tipo: "foto",
+        titulo: "Un día cualquiera que se volvió favorito ✨",
+        contenido: "No necesitamos un plan gigante para pasarla increíble; mis momentos favoritos siempre son así de espontáneos contigo.",
+        imagen: "img/dia11.jpg",
+        esVale: false
+      },
+      {
+        dia: 12,
+        tipo: "vale",
+        titulo: "Vale por Parrilla o Cena Especial 🥩🍷",
+        contenido: "Válido por una buena parrilla preparada para ti o una salida a comer donde más se te antoje este fin de semana.",
+        esVale: true
+      },
+      {
+        dia: 13,
+        tipo: "mensaje",
+        titulo: "3 cosas que amo de ti 💌",
+        contenido: "1. Tu risa cuando algo te da mucha gracia de verdad.\n2. Cómo te emocionas con los pequeños detalles.\n3. La paz que siento cada vez que te abrazo.",
+        esVale: false
+      },
+      {
+        dia: 14,
+        tipo: "vale",
+        titulo: "Vale por Desayuno en la Cama ☕🥐",
+        contenido: "Para que arranques la mañana sin prisa, con café recién pasado y tu desayuno favorito listo para ti.",
+        esVale: true
+      },
+      {
+        dia: 15,
+        tipo: "foto",
+        titulo: "Noche inolvidable 🎸",
+        contenido: "Otro recuerdo más para nuestra colección. Gracias por ser siempre mi mejor compañera de aventuras y conciertos.",
+        imagen: "img/dia15.jpg",
+        esVale: false
+      },
+      {
+        dia: 16,
+        tipo: "mensaje",
+        titulo: "Estoy muy orgulloso de ti 🌟",
+        contenido: "Quería recordarte hoy, sin ningún motivo especial más que quererte, lo mucho que valoro todo tu esfuerzo este año. Lo estás haciendo increíble.",
+        esVale: false
+      },
+      {
+        dia: 17,
+        tipo: "cancion",
+        titulo: "Para escuchar juntos 💫",
+        contenido: "Guarda esta canción para nuestra próxima ruta en auto o para hoy antes de dormir.",
+        enlace: "https://open.spotify.com/",
+        textoBoton: "Escuchar tema 🎧",
+        esVale: false
+      },
+      {
+        dia: 18,
+        tipo: "vale",
+        titulo: "Vale por una Cita Sorpresa ✨",
+        contenido: "Tú solo tienes que ponerte linda y estar lista a la hora que te indique. Del lugar, la comida y el plan me encargo 100% yo.",
+        esVale: true
+      },
+      {
+        dia: 19,
+        tipo: "foto",
+        titulo: "Mi sonrisa favorita ❤️",
+        contenido: "De todas las fotos que tenemos, esta siempre me saca una sonrisa apenas la veo.",
+        imagen: "img/dia19.jpg",
+        esVale: false
+      },
+      {
+        dia: 20,
+        tipo: "mensaje",
+        titulo: "Gracias por ser mi equipo 🤝",
+        contenido: "En los días buenos y en los días retadores, saber que cuento contigo lo cambia todo. Gracias por tu paciencia, tu apoyo y tu amor.",
+        esVale: false
+      },
+      {
+        dia: 21,
+        tipo: "vale",
+        titulo: "Vale por Antojo Dulce al Instante 🍰",
+        contenido: "El postre, helado o dulce que se te cruce por la mente hoy o esta semana, concedido sin preguntas.",
+        esVale: true
+      },
+      {
+        dia: 22,
+        tipo: "foto",
+        titulo: "Mirando hacia todo lo que viene 🚀",
+        contenido: "Por todas las metas que ya cumplimos y por las que vamos a celebrar juntos muy pronto.",
+        imagen: "img/dia22.jpg",
+        esVale: false
+      },
+      {
+        dia: 23,
+        tipo: "mensaje",
+        titulo: "La víspera de Nochebuena 🎄",
+        contenido: "Falta solo un día para Navidad y mi mejor regalo ya lo tengo desde hace tiempo: compartir mi vida contigo, Lorena.",
+        esVale: false
+      },
+      {
+        dia: 24,
+        tipo: "vale",
+        titulo: "¡Feliz Navidad, mi amor! 🎄❤️",
+        contenido: "Llegamos al día 24. Gracias por este año maravilloso a tu lado. Este último vale es por una escapada especial juntos para celebrar todo lo vivido y brindar por nuestro 2027.\n\nTe amo muchísimo, Lorena.",
+        esVale: true
+      }
+    ];
+
+    // ==========================================
+    // LÓGICA DEL CALENDARIO Y CANDADO DE FECHA
+    // ==========================================
+    let diaActualLima = null;
+    let mesActualLima = null;
+    let anioActualLima = null;
+
+    const STORAGE_KEY = "calendario_adviento_lorena_2026";
+    let diasAbiertos = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    async function obtenerFechaRealLima() {
+      const statusEl = document.getElementById("dateStatus");
+      try {
+        // Consulta hora oficial en Lima para evitar adelantos manuales del reloj
+        const res = await fetch("https://timeapi.io/api/Time/current/zone?timeZone=America/Lima");
+        if (!res.ok) throw new Error("Error de red");
+        const data = await res.json();
+        anioActualLima = data.year;
+        mesActualLima = data.month;
+        diaActualLima = data.day;
+      } catch (e) {
+        // Fallback seguro ajustado a UTC-5 (Lima)
+        const now = new Date();
+        const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+        const limaDate = new Date(utc + (3600000 * -5));
+        anioActualLima = limaDate.getFullYear();
+        mesActualLima = limaDate.getMonth() + 1;
+        diaActualLima = limaDate.getDate();
+      }
+
+      if (anioActualLima > ANIO_OBJETIVO || (anioActualLima === ANIO_OBJETIVO && mesActualLima === MES_OBJETIVO && diaActualLima >= 24)) {
+        statusEl.textContent = "✨ ¡Calendario completo desbloqueado!";
+      } else if (anioActualLima === ANIO_OBJETIVO && mesActualLima === MES_OBJETIVO) {
+        statusEl.textContent = `📅 Hoy es ${diaActualLima} de diciembre • Disponible hasta el día ${diaActualLima}`;
+      } else {
+        statusEl.textContent = "⏳ El calendario inicia el 1 de diciembre";
+      }
+
+      renderizarCalendario();
+    }
+
+    function estaDesbloqueado(numeroDia) {
+      if (anioActualLima > ANIO_OBJETIVO) return true;
+      if (anioActualLima < ANIO_OBJETIVO) return false;
+      if (mesActualLima > MES_OBJETIVO) return true;
+      if (mesActualLima < MES_OBJETIVO) return false;
+      return numeroDia <= diaActualLima;
+    }
+
+    function obtenerIconoTipo(tipo) {
+      switch (tipo) {
+        case "vale": return "🎟️ Vale";
+        case "foto": return "📸 Foto";
+        case "cancion": return "🎶 Música";
+        default: return "💌 Nota";
+      }
+    }
+
+    function renderizarCalendario() {
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+
+      dias.forEach((item) => {
+        const desbloqueado = estaDesbloqueado(item.dia);
+        const abierto = diasAbiertos.includes(item.dia);
+        const esHoy = (anioActualLima === ANIO_OBJETIVO && mesActualLima === MES_OBJETIVO && item.dia === diaActualLima);
+
+        const card = document.createElement("div");
+        card.className = "day-card";
+        if (!desbloqueado) card.classList.add("locked");
+        if (abierto) card.classList.add("opened");
+        if (esHoy) card.classList.add("today-highlight");
+
+        card.innerHTML = `
+          <div class="day-number">${item.dia}</div>
+          <div class="day-badge">${abierto ? obtenerIconoTipo(item.tipo) : (desbloqueado ? "✨ Abrir" : "🔒 Cerrado")}</div>
+        `;
+
+        card.addEventListener("click", () => manejarClicDia(item, desbloqueado));
+        grid.appendChild(card);
+      });
+    }
+
+    function manejarClicDia(item, desbloqueado) {
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const modalTag = document.getElementById("modalTag");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalPhoto = document.getElementById("modalPhoto");
+      const modalText = document.getElementById("modalText");
+      const modalActionBtn = document.getElementById("modalActionBtn");
+
+      modalPhoto.style.display = "none";
+      modalActionBtn.style.display = "none";
+      modalActionBtn.className = "action-btn";
+
+      if (!desbloqueado) {
+        const faltan = item.dia - diaActualLima;
+        modalTag.textContent = `DÍA ${item.dia} • BLOQUEADO 🔒`;
+        modalTitle.textContent = "¡Ey, sin hacer trampa! 😉";
+        modalText.textContent = faltan > 0
+          ? `Aún falta${faltan === 1 ? "" : "n"} ${faltan} día${faltan === 1 ? "" : "s"} para poder abrir esta sorpresa.\n\nVuelve el ${item.dia} de diciembre para descubrir qué hay aquí dentro.`
+          : "Este regalo aún no está disponible. ¡Paciencia, Lorena!";
+        modalBackdrop.classList.add("active");
+        return;
+      }
+
+      // Guardar como abierto
+      if (!diasAbiertos.includes(item.dia)) {
+        diasAbiertos.push(item.dia);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(diasAbiertos));
+        renderizarCalendario();
+      }
+
+      modalTag.textContent = `DÍA ${item.dia} • ${obtenerIconoTipo(item.tipo).toUpperCase()}`;
+      modalTitle.textContent = item.titulo;
+      modalText.textContent = item.contenido;
+
+      if (item.imagen) {
+        modalPhoto.src = item.imagen;
+        modalPhoto.onerror = () => { modalPhoto.style.display = "none"; };
+        modalPhoto.style.display = "block";
+      }
+
+      if (item.esVale) {
+        const mensajeWA = encodeURIComponent(`¡Hola amor! 🎄 Acabo de abrir el Día ${item.dia} de mi calendario de adviento y quiero canjear mi "${item.titulo}" ✨`);
+        modalActionBtn.href = `https://wa.me/${TELEFONO_WHATSAPP}?text=${mensajeWA}`;
+        modalActionBtn.textContent = "Canjear este vale por WhatsApp 💌";
+        modalActionBtn.classList.add("vale-btn");
+        modalActionBtn.style.display = "inline-flex";
+      } else if (item.enlace) {
+        modalActionBtn.href = item.enlace;
+        modalActionBtn.textContent = item.textoBoton || "Abrir enlace ✨";
+        modalActionBtn.style.display = "inline-flex";
+      }
+
+      modalBackdrop.classList.add("active");
+    }
+
+    document.getElementById("closeModal").addEventListener("click", () => {
+      document.getElementById("modalBackdrop").classList.remove("active");
+    });
+
+    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modalBackdrop") {
+        document.getElementById("modalBackdrop").classList.remove("active");
+      }
+    });
+
+    // Iniciar
+    obtenerFechaRealLima();
+  </script>
+</body>
+</html>
